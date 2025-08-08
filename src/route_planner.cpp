@@ -58,7 +58,16 @@ void RoutePlanner::AddNeighbors(RouteModel::Node *current_node) {
 // - Remove that node from the open_list.
 // - Return the pointer.
 
-RouteModel::Node *RoutePlanner::NextNode() {}
+bool Compare(RouteModel::Node *node_1, RouteModel::Node *node_2) {
+  node_1->g_value + node_1->h_value < node_2->g_value + node_2->h_value;
+}
+
+RouteModel::Node *RoutePlanner::NextNode() {
+  std::sort(this->open_list.begin(), this->open_list.end(), Compare);
+  RouteModel::Node *next_node = this->open_list[0];
+  this->open_list.erase(this->open_list.begin());
+  return next_node;
+}
 
 // TODO 6: Complete the ConstructFinalPath method to return the final path found
 // from your A* search. Tips:
