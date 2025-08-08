@@ -87,9 +87,17 @@ RoutePlanner::ConstructFinalPath(RouteModel::Node *current_node) {
   std::vector<RouteModel::Node> path_found;
 
   // TODO: Implement your solution here.
+  for (RouteModel::Node *curr = current_node; curr != nullptr;
+       curr = curr->parent) {
+    if (curr->parent) {
+      distance += curr->distance(*curr->parent);
+    }
+    path_found.emplace_back(*curr);
+  }
+  std::reverse(path_found.begin(), path_found.end());
 
-  distance *= m_Model.MetricScale(); // Multiply the distance by the scale of
-                                     // the map to get meters.
+  distance *= m_Model.MetricScale(); // Multiply the distance by the scale
+                                     // of the map to get meters.
   return path_found;
 }
 
