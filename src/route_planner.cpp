@@ -59,13 +59,13 @@ void RoutePlanner::AddNeighbors(RouteModel::Node *current_node) {
 // - Return the pointer.
 
 bool Compare(RouteModel::Node *node_1, RouteModel::Node *node_2) {
-  node_1->g_value + node_1->h_value < node_2->g_value + node_2->h_value;
+  return node_1->g_value + node_1->h_value > node_2->g_value + node_2->h_value;
 }
 
 RouteModel::Node *RoutePlanner::NextNode() {
   std::sort(this->open_list.begin(), this->open_list.end(), Compare);
-  RouteModel::Node *next_node = this->open_list[0];
-  this->open_list.erase(this->open_list.begin());
+  RouteModel::Node *next_node = this->open_list.back();
+  this->open_list.pop_back();
   return next_node;
 }
 
@@ -87,12 +87,13 @@ RoutePlanner::ConstructFinalPath(RouteModel::Node *current_node) {
   std::vector<RouteModel::Node> path_found;
 
   // TODO: Implement your solution here.
-  for (RouteModel::Node *curr = current_node; curr != nullptr;
-       curr = curr->parent) {
+  RouteModel::Node *curr = current_node;
+  while (curr) {
     if (curr->parent) {
       distance += curr->distance(*curr->parent);
     }
     path_found.emplace_back(*curr);
+    curr = curr->parent;
   }
   std::reverse(path_found.begin(), path_found.end());
 
@@ -111,8 +112,25 @@ RoutePlanner::ConstructFinalPath(RouteModel::Node *current_node) {
 // - Store the final path in the m_Model.path attribute before the method exits.
 // This path will then be displayed on the map tile.
 
+bool areDoubleEqual(double a, double b, const double EPSILON = 1e-9) {
+  return std::abs(a - b) <= EPSILON;
+}
+
 void RoutePlanner::AStarSearch() {
   RouteModel::Node *current_node = nullptr;
 
   // TODO: Implement your solution here.
+  current_node = this->start_node;
+  current_node->visited = true;
+  this->AddNeighbors(current_node);
+
+  while (this->open_list.size() > 0) {
+    current_node = this->NextNode();
+    if (areDoubleEqual(current_node->x, end_node->x) &&
+        areDoubleEqual(current_node->y, end_node->y)) {
+      this->m_Model.path = this->ConstructFinalPath(end_node);
+      return;
+    }
+    this->AddNeighbors(current_node);
+  }
 }
