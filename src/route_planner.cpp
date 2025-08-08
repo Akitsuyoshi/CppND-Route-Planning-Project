@@ -37,7 +37,19 @@ float RoutePlanner::CalculateHValue(RouteModel::Node const *node) {
 // - For each node in current_node.neighbors, add the neighbor to open_list and
 // set the node's visited attribute to true.
 
-void RoutePlanner::AddNeighbors(RouteModel::Node *current_node) {}
+void RoutePlanner::AddNeighbors(RouteModel::Node *current_node) {
+  current_node->FindNeighbors();
+  for (auto nb : current_node->neighbors) {
+    if (nb->visited) {
+      continue;
+    }
+    nb->parent = current_node;
+    nb->h_value = this->CalculateHValue(nb);
+    nb->g_value = current_node->g_value + nb->distance(*current_node);
+    nb->visited = true;
+    this->open_list.emplace_back(nb);
+  }
+}
 
 // TODO 5: Complete the NextNode method to sort the open list and return the
 // next node. Tips:
